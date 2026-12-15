@@ -1,0 +1,287 @@
+[
+  {
+    "id": "srinath",
+    "name": "Srinath",
+    "title": "The Everyman",
+    "bodyColor": "#f8fafc",
+    "accentColor": "#ebe3cf",
+    "helmetColor": "#1e293b",
+    "modelUrl": "procedural:srinath",
+    "avatarUrl": "/avatars/srinath.jpg",
+    "bars": { "speed": 5, "acceleration": 5, "handling": 5, "health": 5 },
+    "stats": { "maxSpeed": 19.2, "acceleration": 25.0, "handling": 2.2, "maxHealth": 100 },
+    "ability": {
+      "id": "underdog",
+      "name": "Underdog",
+      "kind": "passive",
+      "cooldown": 0,
+      "description": "Passive: Outside top 3, gain +10% speed & fire rate when 3+ kills behind leader, or +20% & 2s respawn at 6+ kills behind."
+    }
+  },
+  {
+    "id": "srinivasan",
+    "name": "Srinivasan",
+    "title": "The Gentle Heart",
+    "bodyColor": "#6b442a",
+    "accentColor": "#0d9488",
+    "helmetColor": "#e2e8f0",
+    "modelUrl": "procedural:srinivasan",
+    "avatarUrl": "/avatars/srinivasan.jpg",
+    "bars": { "speed": 5, "acceleration": 5, "handling": 6, "health": 6 },
+    "stats": { "maxSpeed": 19.2, "acceleration": 25.0, "handling": 2.35, "maxHealth": 110 },
+    "ability": {
+      "id": "care_package",
+      "name": "Care Package",
+      "kind": "active",
+      "cooldown": 15,
+      "description": "Drop a gift box for 10s. Anyone gets a random pickup; when others take it, you get +2s boost (or +25 shield below 50% HP). Half cooldown refunded if unclaimed."
+    }
+  },
+  {
+    "id": "sakthi",
+    "name": "Sakthi",
+    "title": "The Puppeteer",
+    "bodyColor": "#312e81",
+    "accentColor": "#f8fafc",
+    "helmetColor": "#e2e8f0",
+    "modelUrl": "procedural:sakthi",
+    "avatarUrl": "/avatars/sakthi.jpg",
+    "bars": { "speed": 3, "acceleration": 4, "handling": 7, "health": 6 },
+    "stats": { "maxSpeed": 16.8, "acceleration": 22.5, "handling": 2.55, "maxHealth": 110 },
+    "ability": {
+      "id": "mind_games",
+      "name": "Mind Games",
+      "kind": "active",
+      "cooldown": 16,
+      "description": "Fire a forward hypnotic pulse (25u) reversing target steering for 2s (6s immunity after). Passive Cool Head: 25% less slow."
+    }
+  },
+  {
+    "id": "ilakiya",
+    "name": "Ilakiya",
+    "title": "The Showstopper",
+    "bodyColor": "#0f172a",
+    "accentColor": "#f472b6",
+    "helmetColor": "#facc15",
+    "modelUrl": "procedural:ilakiya",
+    "avatarUrl": "/avatars/ilakiya.jpg",
+    "bars": { "speed": 6, "acceleration": 6, "handling": 7, "health": 3 },
+    "stats": { "maxSpeed": 20.6, "acceleration": 26.5, "handling": 2.55, "maxHealth": 70 },
+    "ability": {
+      "id": "pirouette",
+      "name": "Pirouette",
+      "kind": "active",
+      "cooldown": 12,
+      "description": "Sidestep dash (~8u) with 0.6s projectile dodge frames. Passive Showtime: chained drifts grant up to 3 Style stacks (+5% speed each for 4s)."
+    }
+  },
+  {
+    "id": "girish",
+    "name": "Girish",
+    "title": "The Prankster",
+    "bodyColor": "#f8fafc",
+    "accentColor": "#0f172a",
+    "helmetColor": "#1e293b",
+    "modelUrl": "procedural:girish",
+    "avatarUrl": "/avatars/girish.jpg",
+    "bars": { "speed": 5, "acceleration": 6, "handling": 5, "health": 4 },
+    "stats": { "maxSpeed": 19.2, "acceleration": 26.5, "handling": 2.2, "maxHealth": 85 },
+    "ability": {
+      "id": "tic_tac_trap",
+      "name": "Tic-Tac-Trap",
+      "kind": "active",
+      "cooldown": 10,
+      "description": "Drop a hidden X or O marker (max 3). Enemies within 6u spot it; hitting one locks steering for 1.5s (2 in a row adds a 0.5s spin-out)."
+    }
+  },
+  {
+    "id": "nagaraj",
+    "name": "Nagaraj",
+    "title": "The Big Laugh",
+    "bodyColor": "#b47b56",
+    "accentColor": "#f8fafc",
+    "helmetColor": "#f8fafc",
+    "modelUrl": "procedural:nagaraj",
+    "avatarUrl": "/avatars/nagaraj.jpg",
+    "bars": { "speed": 4, "acceleration": 4, "handling": 5, "health": 7 },
+    "stats": { "maxSpeed": 17.8, "acceleration": 22.5, "handling": 2.2, "maxHealth": 120 },
+    "ability": {
+      "id": "air_horn",
+      "name": "Air Horn",
+      "kind": "active",
+      "cooldown": 13,
+      "description": "Blast a wide forward cone (12u): knocks karts back with a 0.5s stun and deflects incoming rockets."
+    }
+  },
+  {
+    "id": "mano",
+    "name": "Mano",
+    "title": "The Open Hand",
+    "bodyColor": "#f5f0e1",
+    "accentColor": "#22c55e",
+    "helmetColor": "#86efac",
+    "modelUrl": "procedural:mano",
+    "avatarUrl": "/avatars/mano.jpg",
+    "bars": { "speed": 5, "acceleration": 5, "handling": 5, "health": 6 },
+    "stats": { "maxSpeed": 19.2, "acceleration": 25.0, "handling": 2.2, "maxHealth": 110 },
+    "ability": {
+      "id": "open_hand",
+      "name": "Open Hand",
+      "kind": "active",
+      "cooldown": 14,
+      "description": "Pulse 10u: cleanses all karts (even foes) of slows/stuns/confuse and grants +2s boost. +1 shield charge per other kart helped (max 2). Passive: death upgrades next weapon."
+    }
+  },
+  {
+    "id": "harish",
+    "name": "Harish",
+    "title": "The Big Brother",
+    "bodyColor": "#7dd3fc",
+    "accentColor": "#c2a378",
+    "helmetColor": "#0284c7",
+    "modelUrl": "procedural:harish",
+    "avatarUrl": "/avatars/harish.jpg",
+    "bars": { "speed": 5, "acceleration": 4, "handling": 5, "health": 7 },
+    "stats": { "maxSpeed": 19.0, "acceleration": 22.5, "handling": 2.2, "maxHealth": 120 },
+    "ability": {
+      "id": "rock_solid",
+      "name": "Rock Solid",
+      "kind": "active",
+      "cooldown": 14,
+      "description": "Drop a solid boulder wall behind you for 5s (blocks karts & up to 3 projectiles; max 1 active). Passive Got Your Back: 35% less damage from behind."
+    }
+  },
+  {
+    "id": "harini",
+    "name": "Harini",
+    "title": "The Spark",
+    "bodyColor": "#f4a6b8",
+    "accentColor": "#fde047",
+    "helmetColor": "#f472b6",
+    "modelUrl": "procedural:harini",
+    "avatarUrl": "/avatars/harini.jpg",
+    "bars": { "speed": 5, "acceleration": 6, "handling": 6, "health": 5 },
+    "stats": { "maxSpeed": 19.6, "acceleration": 26.5, "handling": 2.35, "maxHealth": 100 },
+    "ability": {
+      "id": "thumbs_up",
+      "name": "Thumbs Up",
+      "kind": "active",
+      "cooldown": 12,
+      "description": "Cheer boost: clears slows/slips/stuns, restores +15 HP (or +15 shield if full), and grants a 2.5s speed burst. Passive Good Vibes: +10 shield on every ? box pickup."
+    }
+  },
+  {
+    "id": "keerthana",
+    "name": "Keerthana",
+    "title": "CDA Lead",
+    "bodyColor": "#3b6998",
+    "accentColor": "#f8fafc",
+    "helmetColor": "#93c5fd",
+    "modelUrl": "procedural:keerthana",
+    "avatarUrl": "/avatars/keerthana.jpg",
+    "bars": { "speed": 5, "acceleration": 5, "handling": 6, "health": 6 },
+    "stats": { "maxSpeed": 19.4, "acceleration": 25.5, "handling": 2.35, "maxHealth": 108 },
+    "ability": {
+      "id": "cda_ping",
+      "name": "Command Ping",
+      "kind": "active",
+      "cooldown": 14,
+      "description": "Scan 32u to reveal & mark the top nearby opponent for 4s (+25% damage taken; eliminating a marked target refunds 50% cooldown). Passive Clear Sight: spots hidden traps anywhere."
+    }
+  },
+  {
+    "id": "titan",
+    "name": "Titan",
+    "title": "Heavy Juggernaut",
+    "bodyColor": "#dc2626",
+    "accentColor": "#94a3b8",
+    "helmetColor": "#fca5a5",
+    "modelUrl": "/models/muscle.glb",
+    "avatarUrl": "/avatars/titan.jpg",
+    "bars": { "speed": 4, "acceleration": 4, "handling": 6, "health": 10 },
+    "stats": { "maxSpeed": 18.2, "acceleration": 22.0, "handling": 2.15, "maxHealth": 135 },
+    "ability": {
+      "id": "ram_bumper",
+      "name": "Ramming Bumper",
+      "kind": "passive",
+      "cooldown": 4,
+      "description": "Passive: Colliding with enemies at high speed deals 24 dmg & heavy knockback."
+    }
+  },
+  {
+    "id": "viper",
+    "name": "Viper",
+    "title": "Apex Curve",
+    "bodyColor": "#22c55e",
+    "accentColor": "#facc15",
+    "helmetColor": "#86efac",
+    "modelUrl": "/models/race.glb",
+    "avatarUrl": "/avatars/viper.jpg",
+    "bars": { "speed": 5, "acceleration": 6, "handling": 8, "health": 5 },
+    "stats": { "maxSpeed": 19.4, "acceleration": 26.5, "handling": 2.65, "maxHealth": 95 },
+    "ability": {
+      "id": "drift_master",
+      "name": "Turbo Drifter",
+      "kind": "passive",
+      "cooldown": 4,
+      "description": "Passive: Releasing a charged drift grants +15 shield & extra boost duration."
+    }
+  },
+  {
+    "id": "mender",
+    "name": "Mender",
+    "title": "Field Medic",
+    "bodyColor": "#14b8a6",
+    "accentColor": "#ffffff",
+    "helmetColor": "#99f6e4",
+    "modelUrl": "/models/brown.glb",
+    "avatarUrl": "/avatars/mender.jpg",
+    "bars": { "speed": 5, "acceleration": 6, "handling": 6, "health": 7 },
+    "stats": { "maxSpeed": 19.2, "acceleration": 25.5, "handling": 2.25, "maxHealth": 110 },
+    "ability": {
+      "id": "repair",
+      "name": "Nano Repair",
+      "kind": "active",
+      "cooldown": 11,
+      "description": "Instantly repair +35 HP to stay in the fight longer."
+    }
+  },
+  {
+    "id": "frost",
+    "name": "Frost",
+    "title": "Cryo Warden",
+    "bodyColor": "#06b6d4",
+    "accentColor": "#e0f2fe",
+    "helmetColor": "#cffafe",
+    "modelUrl": "/models/kart-oopi.glb",
+    "avatarUrl": "/avatars/frost.jpg",
+    "bars": { "speed": 5, "acceleration": 6, "handling": 7, "health": 6 },
+    "stats": { "maxSpeed": 19.5, "acceleration": 26.0, "handling": 2.4, "maxHealth": 102 },
+    "ability": {
+      "id": "cryo_mine",
+      "name": "Cryo Trap",
+      "kind": "active",
+      "cooldown": 8,
+      "description": "Drop a freezing ice mine that deals 20 dmg & slows enemies by 55%."
+    }
+  },
+  {
+    "id": "ricochet",
+    "name": "Ricochet",
+    "title": "Twin Marksman",
+    "bodyColor": "#8b5cf6",
+    "accentColor": "#f43f5e",
+    "helmetColor": "#ddd6fe",
+    "modelUrl": "/models/pink.glb",
+    "avatarUrl": "/avatars/ricochet.jpg",
+    "bars": { "speed": 6, "acceleration": 7, "handling": 6, "health": 5 },
+    "stats": { "maxSpeed": 20.4, "acceleration": 27.5, "handling": 2.3, "maxHealth": 92 },
+    "ability": {
+      "id": "twin_shot",
+      "name": "Twin Blaster",
+      "kind": "active",
+      "cooldown": 7,
+      "description": "Fire two spread plasma bolts forward (22 dmg each) without needing a box."
+    }
+  }
+]

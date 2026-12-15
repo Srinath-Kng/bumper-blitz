@@ -1,0 +1,21 @@
+{
+  "name": "bumper-blitz",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:client": "npm --workspace=client run dev",
+    "dev:server": "npm --workspace=server run dev",
+    "build:shared": "npm --workspace=shared run build",
+    "build:client": "npm --workspace=client run build",
+    "build:server": "npm --workspace=server run build",
+    "start": "npm --workspace=server run start",
+    "test": "node tests/combat-and-multiplayer.mjs",
+    "typecheck": "npm --workspace=shared run typecheck && npm --workspace=client run typecheck && npm --workspace=server run typecheck"
+  }
+}

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Bumper Blitz — Multiplayer Kart Arena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Space+Grotesk:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- In-Match HUD -->
+    <div id="hud">
+      <div class="hud-top-left">
+        <div class="hud-driver-row">
+          <img id="hud-driver-avatar" class="hud-driver-avatar hidden" alt="Selected Driver" />
+          <div id="mode-badge" class="badge">SUNSTONE BOWL</div>
+        </div>
+        <div class="minimap-wrap">
+          <canvas id="minimap-canvas" width="144" height="144"></canvas>
+        </div>
+      </div>
+
+      <div class="hud-top-center">
+        <div id="match-timer" class="match-timer">03:00</div>
+        <div id="streak-banner" class="streak-banner hidden">DOUBLE BLITZ!</div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="hud-quick-row">
+          <button id="btn-hud-mute" class="mini-btn" type="button" title="Toggle Sound (M)">SFX: ON</button>
+          <button id="btn-hud-fs" class="mini-btn" type="button" title="Toggle Fullscreen">Fullscreen</button>
+        </div>
+        <div id="room-pill" class="room-pill hidden">
+          <span id="room-pill-text">ROOM: —</span>
+          <span id="kills-pill" class="kills-pill">KILLS: 0</span>
+          <button id="btn-leave-match" class="mini-btn" type="button">Menu</button>
+        </div>
+        <div id="leaderboard-card" class="leaderboard-card hidden">
+          <div class="lb-title">LEADERBOARD</div>
+          <div id="leaderboard-rows" class="lb-rows"></div>
+        </div>
+        <div id="kill-feed" class="kill-feed"></div>
+      </div>
+
+      <div id="hit-marker" class="hit-marker hidden">HIT!</div>
+
+      <div id="respawn-banner" class="respawn-banner hidden">
+        ELIMINATED! Respawning in <span id="respawn-timer">3</span>s...
+      </div>
+
+      <div class="hud-bottom-left">
+        <div class="vitals-card">
+          <div class="vital-row">
+            <span>HP</span>
+            <span id="hp-text">100/100</span>
+          </div>
+          <div class="vital-track"><div id="hp-fill" class="hp-fill"></div></div>
+          <div id="shield-row" class="shield-row hidden">
+            <span>SHIELD</span>
+            <span id="shield-text">0</span>
+          </div>
+        </div>
+        <div class="power-row">
+          <div class="power-card">
+            <div class="power-label">POWER [SPACE]</div>
+            <div id="power-name" class="power-value">Drive into ? Box</div>
+          </div>
+          <div class="ability-card">
+            <div class="ability-label" id="ability-hud-label">ABILITY [E]</div>
+            <div id="ability-hud-status" class="ability-value">READY</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-bottom-center">
+        <div class="controls-strip">
+          <kbd>W A S D</kbd> Drive &nbsp;·&nbsp; <kbd>Shift</kbd> Drift &nbsp;·&nbsp; <kbd>Space</kbd> Weapon &nbsp;·&nbsp; <kbd>E</kbd> Ability &nbsp;·&nbsp; <kbd>M</kbd> Sound
+        </div>
+      </div>
+
+      <div class="hud-bottom-right">
+        <div class="drift-meter">
+          <div class="drift-label">DRIFT BOOST</div>
+          <div class="drift-track">
+            <div id="drift-fill" class="drift-fill"></div>
+          </div>
+        </div>
+        <div class="speedometer">
+          <span id="speed-value">0</span>
+          <span class="speed-unit">KM/H</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Match Over / Podium Overlay -->
+    <div id="match-over-overlay" class="overlay hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h1 id="winner-heading">MATCH COMPLETE!</h1>
+          <p id="winner-subtitle" class="subtitle">Final Arena Standings</p>
+        </div>
+        <div id="final-standings" class="final-standings"></div>
+        <div class="lobby-footer" style="margin-top:16px;">
+          <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
+          <button id="btn-match-menu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Multiplayer / Landing / Character Select Overlay -->
+    <div id="menu-overlay" class="overlay landing-bg">
+      <div class="panel panel-wide">
+        <div class="panel-header">
+          <div class="header-row">
+            <div class="brand-lockup">
+              <h1 class="brand-title">BUMPER BLITZ</h1>
+              <span class="brand-badge">SUNSTONE BOWL · 3D ARENA</span>
+              <span class="dev-credit-pill">Developed by Srinath</span>
+            </div>
+            <div class="header-actions">
+              <button id="btn-menu-mute" class="mini-btn" type="button" title="Toggle Sound (M)">SFX: ON</button>
+              <span id="server-status" class="server-pill checking">Checking server...</span>
+            </div>
+          </div>
+
+          <nav class="nav-tabs" aria-label="Game Sections">
+            <button class="nav-tab active" data-tab="landing" type="button">Home</button>
+            <button class="nav-tab" data-tab="play" type="button">Play &amp; Lobby</button>
+            <button class="nav-tab" data-tab="characters" type="button">Characters (15)</button>
+            <button class="nav-tab" data-tab="guide" type="button">Rules &amp; Powers</button>
+          </nav>
+        </div>
+
+        <!-- TAB 1: Animated Landing Page -->
+        <section id="tab-landing" class="tab-panel">
+          <div class="hero-banner">
+            <div class="hero-grid-fx" aria-hidden="true"></div>
+            <div class="hero-content">
+              <div class="hero-eyebrow">3-MINUTE ARENA COMBAT · UP TO 10 PLAYERS PER ROOM</div>
+              <h2 class="hero-headline">
+                Drift Hard. <span>Blast Rivals.</span> Outscore the Grid.
+              </h2>
+              <p class="hero-copy">
+                Battle across multi-level ramps, concrete chicanes, pinball bumpers, and 24 glowing Pirate Loot Chests. Pick from 15 custom karts with unique abilities and dominate Sunstone Bowl.
+              </p>
+              <div class="hero-cta-row">
+                <button id="btn-hero-play" class="btn btn-primary btn-lg" type="button">
+                  Play Online / Lobby
+                </button>
+                <button id="btn-hero-solo" class="btn btn-secondary btn-lg" type="button">
+                  Instant Solo vs 4 AI Bots
+                </button>
+                <button id="btn-hero-chars" class="btn btn-ghost" type="button">
+                  View All 15 Characters
+                </button>
+                <button id="btn-hero-guide" class="btn btn-ghost" type="button">
+                  Powers &amp; Rules
+                </button>
+              </div>
+            </div>
+            <div class="hero-driver-card">
+              <div class="hero-driver-label">ACTIVE DRIVER</div>
+              <div class="hero-driver-head">
+                <img id="hero-driver-avatar" class="hero-driver-avatar" src="/avatars/srinath.jpg" alt="Active Driver" />
+                <div>
+                  <div class="hero-driver-name" id="hero-driver-name">Srinath</div>
+                  <div class="hero-driver-title" id="hero-driver-title">The Everyman</div>
+                </div>
+              </div>
+              <div class="hero-driver-ability" id="hero-driver-ability">Underdog · Passive</div>
+              <button id="btn-hero-swap-driver" class="btn btn-ghost btn-sm" type="button">Change Driver</button>
+            </div>
+          </div>
+
+          <div class="feature-cards">
+            <article class="feature-card">
+              <div class="feature-icon">🏎️</div>
+              <h3>15 Original Karts</h3>
+              <p>Custom hatchbacks, muscle cruisers, lowriders &amp; CC0 race karts with balanced stats and signature active/passive powers.</p>
+            </article>
+            <article class="feature-card">
+              <div class="feature-icon">💰</div>
+              <h3>15 Chest Powers</h3>
+              <p>24 Pirate Loot Chests drop Nukes, Lob-Grenukes, Snowballs, Spikey-Go-Round, Invincibility &amp; Fake Lootboxes.</p>
+            </article>
+            <article class="feature-card">
+              <div class="feature-icon">⚡</div>
+              <h3>Interactive Bowl</h3>
+              <p>Stunt ramps, elevated bridge decks, pinball bumpers, launch bounce pads, turbo strips, and +25 HP repair stations.</p>
+            </article>
+            <article class="feature-card">
+              <div class="feature-icon">🌐</div>
+              <h3>Live 10-Player Sync</h3>
+              <p>Server-authoritative combat with client prediction, Quick Play, shareable Private Room codes, and AI bot backfill.</p>
+            </article>
+          </div>
+          <div class="landing-footer-credit">Developed by <strong>Srinath</strong></div>
+        </section>
+
+        <!-- TAB 2: Play / Lobby & Character Select -->
+        <section id="tab-play" class="tab-panel hidden">
+          <div class="menu-layout">
+          <!-- Left Column: Play / Lobby Controls -->
+          <div class="menu-col">
+            <!-- Home View -->
+            <div id="view-home" class="view">
+              <label class="field-label" for="input-name">Driver Name</label>
+              <input id="input-name" class="text-input" type="text" maxlength="16" placeholder="Racer" value="Racer" />
+
+              <div class="btn-grid">
+                <button id="btn-quick-play" class="btn btn-primary" type="button">Quick Play (Online)</button>
+                <button id="btn-create-private" class="btn btn-secondary" type="button">Create Private Room</button>
+              </div>
+
+              <div class="join-row">
+                <input id="input-room-code" class="text-input" type="text" maxlength="8" placeholder="Room Code (e.g. A1B2C3)" />
+                <button id="btn-join-code" class="btn btn-secondary" type="button">Join Code</button>
+              </div>
+
+              <div class="divider">or play immediately offline</div>
+              <button id="btn-solo-practice" class="btn btn-ghost" type="button">Solo Arena vs 4 AI Bots (Instant Play)</button>
+
+              <div id="error-banner" class="error-banner hidden">
+                <div id="error-text"></div>
+                <div id="error-actions" class="error-actions hidden">
+                  <button id="btn-error-create" class="btn btn-secondary btn-sm" type="button">Create New Room</button>
+                  <button id="btn-error-quick" class="btn btn-primary btn-sm" type="button">Quick Play Another</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lobby View -->
+            <div id="view-lobby" class="view hidden">
+              <div class="lobby-top">
+                <div>
+                  <div class="lobby-code-label">ROOM CODE</div>
+                  <div id="lobby-code" class="lobby-code">------</div>
+                </div>
+                <div class="lobby-actions-top">
+                  <button id="btn-copy-link" class="btn btn-ghost btn-sm" type="button">Copy Invite Link</button>
+                  <button id="btn-leave-lobby" class="btn btn-ghost btn-sm" type="button">Leave</button>
+                </div>
+              </div>
+
+              <div class="tip-box">
+                Pick any character on the right! Others see your pick in real time (duplicates allowed).
+              </div>
+
+              <div id="lobby-status" class="lobby-status">Waiting for players (0/10)...</div>
+              <ul id="player-list" class="player-list"></ul>
+
+              <div class="lobby-footer">
+                <button id="btn-ready" class="btn btn-secondary" type="button">Ready Up</button>
+                <button id="btn-start-match" class="btn btn-primary hidden" type="button">Start Match</button>
+              </div>
+
+              <div id="host-bot-controls" class="bot-controls hidden">
+                <span>AI Bot Slots:</span>
+                <div style="display:flex;gap:6px;">
+                  <button id="btn-add-bot" class="btn btn-ghost btn-sm" type="button">+ Add AI Bot</button>
+                  <button id="btn-remove-bot" class="btn btn-ghost btn-sm" type="button">- Remove Bot</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: 15-Character Select with 3D Preview & Stat Bars -->
+          <div class="char-panel">
+            <div class="char-preview-row">
+              <canvas id="char-preview-canvas" width="210" height="150"></canvas>
+              <div class="char-stats">
+                <div class="char-header">
+                  <div class="char-header-row">
+                    <img id="char-select-avatar" class="char-select-avatar" src="/avatars/srinath.jpg" alt="Driver portrait" />
+                    <div>
+                      <span id="char-name" class="char-name">Srinath</span>
+                      <span id="char-title" class="char-title">The Everyman</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="stat-line"><span>SPD</span><div class="stat-track"><div id="bar-speed" class="stat-fill"></div></div></div>
+                <div class="stat-line"><span>ACC</span><div class="stat-track"><div id="bar-accel" class="stat-fill"></div></div></div>
+                <div class="stat-line"><span>HND</span><div class="stat-track"><div id="bar-handling" class="stat-fill"></div></div></div>
+                <div class="stat-line"><span>HP</span><div class="stat-track"><div id="bar-health" class="stat-fill hp"></div></div></div>
+              </div>
+            </div>
+
+            <div class="ability-box">
+              <div class="ability-box-top">
+                <strong id="char-ability-name">Nitro Dash</strong>
+                <span id="char-ability-badge" class="tag">ACTIVE [E] · 6s CD</span>
+              </div>
+              <p id="char-ability-desc" class="ability-desc"></p>
+            </div>
+
+            <div id="char-grid" class="char-grid"></div>
+          </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: All 15 Characters & Abilities Showcase -->
+        <section id="tab-characters" class="tab-panel hidden">
+          <div class="showcase-toolbar">
+            <div>
+              <h2 class="section-heading">All 15 Arena Drivers &amp; Abilities</h2>
+              <p class="section-sub">Same arcade controls for everyone — different handling, top speed, armor, and one signature active [E] or passive ability.</p>
+            </div>
+            <div class="filter-pills">
+              <button class="filter-pill active" data-filter="all" type="button">All (15)</button>
+              <button class="filter-pill" data-filter="active" type="button">Active [E]</button>
+              <button class="filter-pill" data-filter="passive" type="button">Passive</button>
+            </div>
+          </div>
+          <div id="roster-showcase-grid" class="roster-showcase-grid"></div>
+        </section>
+
+        <!-- TAB 4: How to Play, Rules, Controls & Arena Powers -->
+        <section id="tab-guide" class="tab-panel hidden">
+          <div class="guide-grid">
+            <div class="guide-card">
+              <h3>Match Rules &amp; Win Condition</h3>
+              <ul class="guide-list">
+                <li><strong>3-Minute Elimination Battle:</strong> Score the most eliminations before the clock hits <code>00:00</code> to win.</li>
+                <li><strong>Instant Respawn:</strong> Eliminated karts respawn after <code>3s</code> with <code>2.5s</code> golden spawn shield protection.</li>
+                <li><strong>10-Player Room Cap:</strong> Quick Play auto-matches into open rooms or shares Private Room codes; 11th player gets a friendly option to host or join another room.</li>
+                <li><strong>Hold-One-Power Rule:</strong> Carrying a weapon lets you drive cleanly past extra <code>?</code> boxes without losing your current power. Boxes respawn every <code>8s</code>.</li>
+              </ul>
+            </div>
+
+            <div class="guide-card">
+              <h3>Driving Controls &amp; Drift Boosts</h3>
+              <div class="controls-grid">
+                <div class="ctrl-item"><kbd>W A S D</kbd> / <kbd>Arrows</kbd><span>Accelerate, Brake &amp; Steer</span></div>
+                <div class="ctrl-item"><kbd>Shift</kbd><span>Hold in turns to Drift · Release for Blue (0.7s) or Orange (1.5s) Turbo!</span></div>
+                <div class="ctrl-item"><kbd>Space</kbd><span>Fire Equipped Mystery Box Weapon / Power-Up</span></div>
+                <div class="ctrl-item"><kbd>E</kbd><span>Trigger Driver Signature Ability</span></div>
+                <div class="ctrl-item"><kbd>R</kbd><span>Reset Kart if stuck &nbsp;·&nbsp; <kbd>M</kbd> Mute Audio</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="guide-section-head">
+            <h3>Weapon Tactics Quick Table</h3>
+            <span class="section-sub">Match every Loot Chest power to the best arena situation.</span>
+          </div>
+          <div class="tactics-table-wrap">
+            <table class="tactics-table">
+              <thead>
+                <tr>
+                  <th>Weapon</th>
+                  <th>Best for</th>
+                  <th>Basic tactics</th>
+                </tr>
+              </thead>
+              <tbody id="tactics-table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="guide-section-head" style="margin-top: 14px;">
+            <h3>All Chest Powers (15 Drops)</h3>
+            <span class="section-sub">Drive through 24 glowing Pirate Loot Chests around decks, lanes, and corners to arm one power-up.</span>
+          </div>
+          <div id="powers-showcase-grid" class="powers-showcase-grid"></div>
+
+          <div class="guide-section-head" style="margin-top: 14px;">
+            <h3>Sunstone Bowl Interactive Hazards</h3>
+          </div>
+          <div class="arena-elements-row">
+            <div class="arena-el-pill"><span class="dot-tag green"></span><strong>Boost Strips:</strong> Instant turbo burst along side lanes.</div>
+            <div class="arena-el-pill"><span class="dot-tag purple"></span><strong>Launch Pads:</strong> Bounce vertically onto upper bridge decks or dodge rockets.</div>
+            <div class="arena-el-pill"><span class="dot-tag gold"></span><strong>Pinball Bumpers:</strong> Heavy elastic knockback rings around midfield pillars.</div>
+            <div class="arena-el-pill"><span class="dot-tag emerald"></span><strong>Repair Pads:</strong> Restore +25 HP when damaged (12s cooldown).</div>
+          </div>
+
+          <div class="credits-note">
+            3D Assets: Custom Sketchfab karts &amp; arena obstacles + CC0 open models from Kenney Car Kit &amp; Racing Kit (crates, cones, stadium tiles, tire barriers &amp; audio).
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Touch controls -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-left">
+        <button id="btn-left" class="touch-btn" type="button" aria-label="Steer Left">◀</button>
+        <button id="btn-right" class="touch-btn" type="button" aria-label="Steer Right">▶</button>
+      </div>
+      <div class="touch-right">
+        <button id="btn-ability" class="touch-btn touch-abil" type="button">ABIL</button>
+        <button id="btn-fire" class="touch-btn touch-fire" type="button">FIRE</button>
+        <button id="btn-drift" class="touch-btn touch-drift" type="button">DRIFT</button>
+        <button id="btn-gas" class="touch-btn touch-gas" type="button">GAS</button>
+        <button id="btn-rev" class="touch-btn touch-rev" type="button">REV</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
