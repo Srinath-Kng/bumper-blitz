@@ -4,6 +4,7 @@
   padding: 0;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 html,
@@ -12,9 +13,14 @@ body {
   height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
+  touch-action: manipulation;
   background: #0f172a;
   font-family: 'Space Grotesk', 'Segoe UI', system-ui, -apple-system, sans-serif;
   color: #f8fafc;
+}
+
+button {
+  touch-action: manipulation;
 }
 
 input,
@@ -37,6 +43,18 @@ kbd,
   width: 100%;
   height: 100%;
   touch-action: none;
+}
+
+#hud,
+#hud *,
+#touch-controls,
+#touch-controls * {
+  touch-action: none;
+}
+
+.hud-quick-row button,
+.room-pill button {
+  touch-action: manipulation;
 }
 
 #hud {
@@ -762,7 +780,7 @@ kbd,
   border: 1px solid rgba(148, 163, 184, 0.35);
   background: rgba(30, 41, 59, 0.9);
   color: #f8fafc;
-  font-size: 14px;
+  font-size: 16px;
   outline: none;
   user-select: text;
   -webkit-user-select: text;
@@ -1701,7 +1719,7 @@ kbd,
 /* Mobile Touch Controls */
 .touch-controls {
   position: fixed;
-  inset: auto max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  inset: auto max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -1711,13 +1729,13 @@ kbd,
 
 .touch-left {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   pointer-events: auto;
   align-items: center;
   padding: 5px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.36);
-  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.38);
+  border: 1px solid rgba(148, 163, 184, 0.25);
   touch-action: none;
 }
 
@@ -1732,46 +1750,51 @@ kbd,
 
 .touch-row {
   display: flex;
-  gap: 7px;
+  gap: 6px;
   align-items: center;
 }
 
 .touch-btn {
-  width: 50px;
-  height: 50px;
+  width: clamp(50px, 14vw, 62px);
+  height: clamp(50px, 14vw, 62px);
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  background: rgba(15, 23, 42, 0.76);
+  border: 2px solid rgba(255, 255, 255, 0.38);
+  background: rgba(15, 23, 42, 0.78);
   color: #fff;
   font-weight: 800;
-  font-size: 11px;
+  font-size: 12px;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.08s ease, background 0.08s ease;
 }
 
 .touch-steer {
-  width: 58px;
-  height: 58px;
-  font-size: 19px;
+  width: clamp(68px, 19vw, 84px);
+  height: clamp(68px, 19vw, 84px);
+  font-size: 26px;
+  line-height: 1;
 }
 
 .touch-btn:active,
 .touch-btn.active {
   background: rgba(56, 189, 248, 0.6);
-  transform: scale(0.93);
+  transform: scale(0.94);
 }
 
 .touch-gas {
-  width: 62px;
-  height: 62px;
-  font-size: 12px;
-  border-color: rgba(34, 197, 94, 0.85);
-  background: rgba(20, 83, 45, 0.76);
+  width: clamp(76px, 22vw, 92px);
+  height: clamp(76px, 22vw, 92px);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  border-width: 2.5px;
+  border-color: rgba(34, 197, 94, 0.9);
+  background: rgba(20, 83, 45, 0.82);
 }
 
 .touch-rev {
-  border-color: rgba(148, 163, 184, 0.65);
+  width: clamp(54px, 15vw, 64px);
+  height: clamp(54px, 15vw, 64px);
+  border-color: rgba(148, 163, 184, 0.7);
 }
 
 .touch-drift {
@@ -1916,7 +1939,7 @@ kbd,
 
   .hud-bottom-left {
     left: 8px;
-    bottom: calc(134px + env(safe-area-inset-bottom));
+    bottom: calc(clamp(140px, 38vw, 174px) + env(safe-area-inset-bottom));
     width: calc(100vw - 118px);
     max-width: 246px;
     gap: 5px;
@@ -1971,7 +1994,7 @@ kbd,
 
   .hud-bottom-right {
     right: 8px;
-    bottom: calc(134px + env(safe-area-inset-bottom));
+    bottom: calc(clamp(140px, 38vw, 174px) + env(safe-area-inset-bottom));
     width: 96px;
     gap: 5px;
   }
@@ -2164,33 +2187,39 @@ kbd,
   }
 
   .touch-left {
-    padding: 4px;
+    padding: 5px;
     gap: 8px;
   }
 
   .touch-btn {
-    width: 44px;
-    height: 44px;
-    font-size: 10px;
+    width: 50px;
+    height: 50px;
+    font-size: 11px;
   }
 
   .touch-steer {
+    width: 68px;
+    height: 68px;
+    font-size: 24px;
+  }
+
+  .touch-rev {
     width: 52px;
     height: 52px;
-    font-size: 17px;
   }
 
   .touch-gas {
-    width: 54px;
-    height: 54px;
+    width: 76px;
+    height: 76px;
+    font-size: 14px;
   }
 
   .hud-bottom-left {
-    left: 134px;
+    left: 168px;
     right: auto;
     bottom: max(8px, env(safe-area-inset-bottom));
-    width: 198px;
-    max-width: calc(100vw - 320px);
+    width: 192px;
+    max-width: calc(100vw - 360px);
     gap: 4px;
   }
 
@@ -2233,9 +2262,9 @@ kbd,
   }
 
   .hud-bottom-right {
-    right: 174px;
+    right: 184px;
     bottom: max(8px, env(safe-area-inset-bottom));
-    width: 88px;
+    width: 86px;
     gap: 4px;
   }
 

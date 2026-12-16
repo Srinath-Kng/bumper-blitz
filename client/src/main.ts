@@ -266,6 +266,35 @@ window.addEventListener('orientationchange', () => {
   setTimeout(syncViewportSize, 120);
 });
 
+// Prevent mobile Safari/Android accidental pinch-zoom or double-tap zoom
+document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+let lastTouchEndAt = 0;
+document.addEventListener(
+  'touchend',
+  (e) => {
+    const target = e.target as HTMLElement | null;
+    if (target && !target.closest('#touch-controls') && target.closest('button, a, input, textarea, select')) {
+      return;
+    }
+    const now = performance.now();
+    if (now - lastTouchEndAt <= 320) {
+      e.preventDefault();
+    }
+    lastTouchEndAt = now;
+  },
+  { passive: false }
+);
+document.addEventListener(
+  'touchmove',
+  (e) => {
+    if (e.touches.length > 1) {
+      e.preventDefault();
+    }
+  },
+  { passive: false }
+);
+
 function showError(message: string, showRoomFullActions: boolean): void {
   errorText.textContent = message;
   errorBanner.classList.remove('hidden');
