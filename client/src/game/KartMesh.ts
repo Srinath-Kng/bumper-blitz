@@ -91,6 +91,9 @@ export class KartMesh {
   private hpFillMesh: THREE.Mesh | null = null;
   private hpBgMesh: THREE.Mesh | null = null;
   private hitFlashTimer = 0;
+  private lastEmissiveHex = -1;
+  private lastEmissiveInt = -1;
+  private lastCloaked: boolean | null = null;
   private readonly isLocal: boolean;
 
   constructor(
@@ -1286,15 +1289,24 @@ export class KartMesh {
           : 0x000000;
     const emissiveInt = flashing ? 0.75 : state.overchargeTimer > 0 || state.slowTimer > 0 ? 0.35 : 0;
 
-    this.bodyMat.emissive.setHex(emissiveHex);
-    this.bodyMat.emissiveIntensity = emissiveInt;
-    for (const m of this.glbMeshes) {
-      const mat = m.material as THREE.MeshStandardMaterial;
-      if (mat && 'emissive' in mat) {
-        mat.emissive.setHex(emissiveHex);
-        mat.emissiveIntensity = emissiveInt;
-        mat.transparent = cloaked;
-        mat.opacity = cloaked ? 0.45 : 1;
+    if (
+      emissiveHex !== this.lastEmissiveHex ||
+      emissiveInt !== this.lastEmissiveInt ||
+      cloaked !== this.lastCloaked
+    ) {
+      this.lastEmissiveHex = emissiveHex;
+      this.lastEmissiveInt = emissiveInt;
+      this.lastCloaked = cloaked;
+      this.bodyMat.emissive.setHex(emissiveHex);
+      this.bodyMat.emissiveIntensity = emissiveInt;
+      for (const m of this.glbMeshes) {
+        const mat = m.material as THREE.MeshStandardMaterial;
+        if (mat && 'emissive' in mat) {
+          mat.emissive.setHex(emissiveHex);
+          mat.emissiveIntensity = emissiveInt;
+          mat.transparent = cloaked;
+          mat.opacity = cloaked ? 0.45 : 1;
+        }
       }
     }
 

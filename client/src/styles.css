@@ -9,11 +9,18 @@
 html,
 body {
   width: 100%;
-  height: 100%;
+  height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background: #0f172a;
   font-family: 'Space Grotesk', 'Segoe UI', system-ui, -apple-system, sans-serif;
   color: #f8fafc;
+}
+
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 code,
@@ -29,6 +36,7 @@ kbd,
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
 }
 
 #hud {
@@ -502,8 +510,10 @@ kbd,
 
 .panel-wide {
   max-width: 1020px;
-  max-height: 92vh;
+  max-height: 92dvh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 
 .menu-layout {
@@ -1691,7 +1701,7 @@ kbd,
 /* Mobile Touch Controls */
 .touch-controls {
   position: fixed;
-  inset: auto 14px 14px 14px;
+  inset: auto max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -1699,37 +1709,203 @@ kbd,
   z-index: 20;
 }
 
-.touch-left,
+.touch-left {
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+  align-items: flex-end;
+}
+
 .touch-right {
   display: flex;
+  flex-direction: column;
   gap: 8px;
+  align-items: flex-end;
   pointer-events: auto;
 }
 
+.touch-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
 .touch-btn {
-  width: 54px;
-  height: 54px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.35);
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(15, 23, 42, 0.72);
   color: #fff;
   font-weight: 800;
   font-size: 12px;
   touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, background 0.08s ease;
 }
 
-.touch-btn:active {
-  background: rgba(56, 189, 248, 0.45);
+.touch-steer {
+  width: 64px;
+  height: 64px;
+  font-size: 20px;
+}
+
+.touch-btn:active,
+.touch-btn.active {
+  background: rgba(56, 189, 248, 0.55);
+  transform: scale(0.93);
 }
 
 .touch-gas {
-  border-color: rgba(34, 197, 94, 0.7);
+  width: 66px;
+  height: 66px;
+  border-color: rgba(34, 197, 94, 0.8);
+  background: rgba(20, 83, 45, 0.72);
+}
+
+.touch-rev {
+  border-color: rgba(148, 163, 184, 0.65);
 }
 
 .touch-drift {
-  border-color: rgba(250, 204, 21, 0.7);
+  border-color: rgba(250, 204, 21, 0.8);
 }
 
 .touch-fire {
-  border-color: rgba(249, 115, 22, 0.85);
+  border-color: rgba(249, 115, 22, 0.9);
+  background: rgba(124, 45, 18, 0.72);
+}
+
+.touch-abil {
+  border-color: rgba(168, 85, 247, 0.85);
+}
+
+@media (pointer: coarse), (max-width: 780px) {
+  .controls-legend {
+    display: none;
+  }
+}
+
+@media (max-width: 780px) {
+  #hud {
+    padding: 10px;
+  }
+
+  .hud-top-left {
+    max-width: 125px;
+    gap: 6px;
+  }
+
+  .minimap-wrap {
+    width: 112px;
+    height: 112px;
+  }
+
+  #minimap-canvas {
+    width: 112px;
+    height: 112px;
+  }
+
+  .match-timer {
+    top: 10px;
+    font-size: 18px;
+    padding: 4px 12px;
+  }
+
+  .hud-top-right {
+    top: 10px;
+    right: 10px;
+    max-width: 155px;
+  }
+
+  .room-pill {
+    font-size: 10px;
+    padding: 4px 8px;
+    gap: 5px;
+  }
+
+  .leaderboard-card {
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+
+  .hud-bottom-left {
+    left: 10px;
+    bottom: 148px;
+    gap: 6px;
+  }
+
+  .stat-card {
+    min-width: 165px;
+    padding: 7px 10px;
+  }
+
+  .pickup-slot {
+    padding: 6px 9px;
+  }
+
+  .hud-bottom-right {
+    right: 10px;
+    bottom: 148px;
+    gap: 6px;
+  }
+
+  .speedometer {
+    font-size: 20px;
+    padding: 5px 10px;
+  }
+
+  .landing-bg {
+    padding: 10px;
+  }
+
+  .panel {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .brand-title {
+    font-size: 24px;
+  }
+
+  .nav-tabs {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .char-select-list {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  }
+}
+
+@media (max-height: 520px) and (pointer: coarse) {
+  .minimap-wrap,
+  #minimap-canvas {
+    width: 96px;
+    height: 96px;
+  }
+
+  .leaderboard-card {
+    display: none;
+  }
+
+  .hud-bottom-left {
+    bottom: 130px;
+  }
+
+  .hud-bottom-right {
+    bottom: 130px;
+  }
+
+  .touch-btn {
+    width: 48px;
+    height: 48px;
+    font-size: 11px;
+  }
+
+  .touch-steer,
+  .touch-gas {
+    width: 56px;
+    height: 56px;
+  }
 }

@@ -16,8 +16,9 @@ const propTemplateCache = new Map<string, Promise<THREE.Group>>();
 /**
  * Loads a GLB prop once and normalizes it to unit bounds [1, 1, 1] centered on X/Z with bottom at Y=0.
  */
-function loadNormalizedPropTemplate(url: string): Promise<THREE.Group> {
-  let cached = propTemplateCache.get(url);
+function loadNormalizedPropTemplate(url: string, castShadow = false): Promise<THREE.Group> {
+  const cacheKey = `${url}:${castShadow ? 's' : 'n'}`;
+  let cached = propTemplateCache.get(cacheKey);
   if (!cached) {
     const loader = new GLTFLoader();
     cached = loader.loadAsync(url).then((gltf) => {
@@ -38,7 +39,7 @@ function loadNormalizedPropTemplate(url: string): Promise<THREE.Group> {
 
       raw.traverse((obj) => {
         if ((obj as THREE.Mesh).isMesh) {
-          obj.castShadow = true;
+          obj.castShadow = castShadow;
           obj.receiveShadow = true;
         }
       });
@@ -46,7 +47,7 @@ function loadNormalizedPropTemplate(url: string): Promise<THREE.Group> {
       wrapper.add(raw);
       return wrapper;
     });
-    propTemplateCache.set(url, cached);
+    propTemplateCache.set(cacheKey, cached);
   }
   return cached;
 }
@@ -62,7 +63,7 @@ export class ArenaScene {
   private readonly jumpRings: THREE.Mesh[] = [];
   private readonly bumperCaps: THREE.Mesh[] = [];
 
-  constructor(map: ArenaMap) {
+  constructor(map: ArenaMap, private readonly lowQuality = false) {
     this.buildSkyDome();
     this.buildLighting();
     this.buildFloorAndPerimeter(map);
@@ -73,6 +74,11 @@ export class ArenaScene {
     this.buildSpawnPads(map);
     this.buildMysteryBoxes(map);
     this.buildPerimeterScenery(map);
+  }
+
+  private freezeStaticObject(obj: THREE.Object3D): void {
+    obj.updateMatrix();
+    obj.matrixAutoUpdate = false;
   }
 
   private buildPerimeterScenery(map: ArenaMap): void {
@@ -109,6 +115,7 @@ export class ArenaScene {
           clone.scale.setScalar(tileScale);
           clone.position.set(x, -0.05, z);
           clone.rotation.y = rotY;
+          this.freezeStaticObject(clone);
           this.group.add(clone);
         };
 
@@ -153,7 +160,8 @@ export class ArenaScene {
     const sun = new THREE.DirectionalLight(0xfffbeb, 1.85);
     sun.position.set(45, 75, 35);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
+    const shadowRes = this.lowQuality ? 512 : 1024;
+    sun.shadow.mapSize.set(shadowRes, shadowRes);
     sun.shadow.camera.near = 10;
     sun.shadow.camera.far = 260;
     const d = 96;
@@ -671,7 +679,7 @@ export class ArenaScene {
       // Fallback placeholder while pirate_chest.glb loads
       const cube = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.1, 1.3), boxMat);
       cube.name = 'fallback-cube';
-      cube.castShadow = true;
+      cube.castShadow = false;
       boxGroup.add(cube);
 
       const halo = new THREE.Mesh(

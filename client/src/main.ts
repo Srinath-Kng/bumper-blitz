@@ -89,11 +89,20 @@ const btnStartMatch = document.getElementById('btn-start-match') as HTMLButtonEl
 const hostBotControls = document.getElementById('host-bot-controls')!;
 
 // Three.js Setup
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+const isMobileDevice =
+  window.matchMedia('(pointer: coarse)').matches ||
+  navigator.maxTouchPoints > 0 ||
+  window.innerWidth < 820;
+
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: !isMobileDevice,
+  powerPreference: 'high-performance',
+});
+renderer.setPixelRatio(isMobileDevice ? 1 : Math.min(window.devicePixelRatio, 1.25));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = isMobileDevice ? THREE.BasicShadowMap : THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0c4a6e);
@@ -106,7 +115,7 @@ const camera = new THREE.PerspectiveCamera(
   300
 );
 
-const arenaScene = new ArenaScene(ARENA_MAP);
+const arenaScene = new ArenaScene(ARENA_MAP, isMobileDevice);
 scene.add(arenaScene.group);
 
 const weaponFX = new WeaponFX();
@@ -375,10 +384,12 @@ function showMatchOver(karts: WorldKartSnapshot[], canRestart: boolean): void {
 
   btnPlayAgain.classList.toggle('hidden', !canRestart);
   matchOverOverlay.classList.remove('hidden');
+  inputController.setInMatch(false);
 }
 
 function showHomeMenu(): void {
   mode = 'menu';
+  inputController.setInMatch(false);
   soloSim = null;
   soloFinished = false;
   isReady = false;
@@ -426,6 +437,7 @@ function renderLobby(state: RoomStateSnapshot): void {
     lobbyStatusEl.textContent = `Match starting in ${state.countdownSeconds}s...`;
   } else if (state.phase === 'playing') {
     lobbyStatusEl.textContent = 'Match in progress!';
+    inputController.setInMatch(true);
     if (mode !== 'multiplayer') {
       mode = 'multiplayer';
       currentStreak = 0;
@@ -598,6 +610,7 @@ function startSoloMatch(): void {
   charPreview.setActive(false);
 
   mode = 'solo';
+  inputController.setInMatch(true);
   soloFinished = false;
   currentStreak = 0;
   firstBloodClaimed = false;
@@ -882,12 +895,16 @@ function updateHUD(kart: KartState, timeRemaining: number): void {
 
 let lastTime = performance.now();
 let accumulator = 0;
+let minimapAccum = 0;
 
 function animate(now: number): void {
   requestAnimationFrame(animate);
 
   const frameDt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
+  minimapAccum += frameDt;
+  const shouldDrawMinimap = minimapAccum >= 0.05;
+  if (shouldDrawMinimap) minimapAccum = 0;
   const elapsed = now / 1000;
 
   if (mode === 'solo' && soloSim) {
@@ -922,7 +939,9 @@ function animate(now: number): void {
     const opponents = snap.karts.filter((k) => k.id !== 'local-player');
     syncRemoteMeshes(opponents, elapsed, frameDt);
     renderLeaderboard(snap.karts, 'local-player');
-    minimap.render(localKart, snap.karts, 'local-player', snap.boxes);
+    if (shouldDrawMinimap) {
+      minimap.render(localKart, snap.karts, 'local-player', snap.boxes);
+    }
 
     weaponFX.emitKartTrails(snap.karts, frameDt);
     weaponFX.sync(
@@ -1000,7 +1019,9 @@ function animate(now: number): void {
       },
       ...sampledRemotes,
     ];
-    minimap.render(renderState, allKarts, net.playerId, latestSnapshot?.boxes ?? []);
+    if (shouldDrawMinimap) {
+      minimap.render(renderState, allKarts, net.playerId, latestSnapshot?.boxes ?? []);
+    }
     weaponFX.emitKartTrails(allKarts, frameDt);
 
     const eventsToPlay = pendingServerEvents.splice(0, pendingServerEvents.length);

@@ -68,8 +68,10 @@ export class FollowCamera {
 
     const speedRatio = Math.min(1, Math.abs(kart.speed) / 24);
     const targetFov = 60 + speedRatio * 9 + (kart.boostTimer > 0 ? 5 : 0);
-    camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
-    camera.updateProjectionMatrix();
+    if (Math.abs(targetFov - camera.fov) > 0.05) {
+      camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
+      camera.updateProjectionMatrix();
+    }
   }
 
   public snapTo(kart: KartState): void {

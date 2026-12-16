@@ -6,11 +6,62 @@ import { ARENA_MAP, MysteryBoxState, WorldKartSnapshot } from '@bumper-blitz/sha
  */
 export class Minimap {
   private readonly ctx: CanvasRenderingContext2D;
+  private readonly staticCanvas: HTMLCanvasElement;
   private readonly size: number;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.size = canvas.width;
     this.ctx = canvas.getContext('2d')!;
+    this.staticCanvas = document.createElement('canvas');
+    this.staticCanvas.width = this.size;
+    this.staticCanvas.height = this.size;
+    this.bakeStaticLayer();
+  }
+
+  private bakeStaticLayer(): void {
+    const ctx = this.staticCanvas.getContext('2d')!;
+    const s = this.size;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillRect(0, 0, s, s);
+
+    const scale = (s - 16) / (ARENA_MAP.halfWidth * 2);
+
+    for (const d of ARENA_MAP.decks) {
+      const [cx, cz] = this.toMapCoord(d.x, d.z);
+      ctx.fillStyle = d.color === '#f59e0b' ? 'rgba(245, 158, 11, 0.38)' : 'rgba(14, 165, 233, 0.32)';
+      ctx.fillRect(
+        cx - (d.width * scale) / 2,
+        cz - (d.depth * scale) / 2,
+        d.width * scale,
+        d.depth * scale
+      );
+    }
+
+    ctx.fillStyle = '#a855f7';
+    for (const jp of ARENA_MAP.jumpPads) {
+      const [jx, jz] = this.toMapCoord(jp.x, jp.z);
+      ctx.beginPath();
+      ctx.arc(jx, jz, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#f43f5e';
+    for (const b of ARENA_MAP.bumpers) {
+      const [bx, bz] = this.toMapCoord(b.x, b.z);
+      ctx.beginPath();
+      ctx.arc(bx, bz, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+    for (const obs of ARENA_MAP.obstacles) {
+      const [ox, oz] = this.toMapCoord(obs.x, obs.z);
+      ctx.fillRect(
+        ox - (obs.width * scale) / 2,
+        oz - (obs.depth * scale) / 2,
+        obs.width * scale,
+        obs.depth * scale
+      );
+    }
   }
 
   private toMapCoord(x: number, z: number): [number, number] {
@@ -30,52 +81,7 @@ export class Minimap {
     const ctx = this.ctx;
     const s = this.size;
     ctx.clearRect(0, 0, s, s);
-
-    // Arena background
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-    ctx.fillRect(0, 0, s, s);
-
-    const scale = (s - 16) / (ARENA_MAP.halfWidth * 2);
-
-    // Central & side decks
-    for (const d of ARENA_MAP.decks) {
-      const [cx, cz] = this.toMapCoord(d.x, d.z);
-      ctx.fillStyle = d.color === '#f59e0b' ? 'rgba(245, 158, 11, 0.38)' : 'rgba(14, 165, 233, 0.32)';
-      ctx.fillRect(
-        cx - (d.width * scale) / 2,
-        cz - (d.depth * scale) / 2,
-        d.width * scale,
-        d.depth * scale
-      );
-    }
-
-    // Interactive jump pads & bumpers
-    ctx.fillStyle = '#a855f7';
-    for (const jp of ARENA_MAP.jumpPads) {
-      const [jx, jz] = this.toMapCoord(jp.x, jp.z);
-      ctx.beginPath();
-      ctx.arc(jx, jz, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = '#f43f5e';
-    for (const b of ARENA_MAP.bumpers) {
-      const [bx, bz] = this.toMapCoord(b.x, b.z);
-      ctx.beginPath();
-      ctx.arc(bx, bz, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Obstacles
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
-    for (const obs of ARENA_MAP.obstacles) {
-      const [ox, oz] = this.toMapCoord(obs.x, obs.z);
-      ctx.fillRect(
-        ox - (obs.width * scale) / 2,
-        oz - (obs.depth * scale) / 2,
-        obs.width * scale,
-        obs.depth * scale
-      );
-    }
+    ctx.drawImage(this.staticCanvas, 0, 0);
 
     // Active mystery boxes
     const activeSet = new Set(boxes.filter((b) => b.active).map((b) => b.id));

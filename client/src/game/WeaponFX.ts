@@ -111,7 +111,7 @@ export class WeaponFX {
           raw.traverse((obj) => {
             if ((obj as THREE.Mesh).isMesh) {
               const m = obj as THREE.Mesh;
-              m.castShadow = true;
+              m.castShadow = false;
               if (s.tintHex !== undefined) {
                 const mat = (m.material as THREE.MeshStandardMaterial).clone();
                 mat.color.setHex(s.tintHex);
@@ -208,7 +208,7 @@ export class WeaponFX {
     maxAge: number,
     grow: number
   ): void {
-    if (this.particles.length > 140) return;
+    if (this.particles.length > 75) return;
     const mat = new THREE.MeshBasicMaterial({
       color: colorHex,
       transparent: true,

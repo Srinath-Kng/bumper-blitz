@@ -1,7 +1,7 @@
 import { PlayerInput } from '@bumper-blitz/shared';
 
 /**
- * Captures keyboard (WASD / Arrows / Shift / Space) and optional mobile touch controls.
+ * Captures keyboard (WASD / Arrows / Shift / Space) and mobile touch controls.
  */
 export class InputController {
   private readonly keys = new Set<string>();
@@ -17,13 +17,49 @@ export class InputController {
   private fireLatch = false;
   private abilityLatch = false;
 
+  private isTouchDevice: boolean;
+  private inMatch = false;
+
   public onReset?: () => void;
   public onToggleMute?: () => void;
 
   constructor() {
+    this.isTouchDevice =
+      'ontouchstart' in window ||
+      navigator.maxTouchPoints > 0 ||
+      window.matchMedia('(pointer: coarse)').matches;
     window.addEventListener('keydown', this.handleKeyDown);
     window.addEventListener('keyup', this.handleKeyUp);
+    window.addEventListener('touchstart', this.handleFirstTouch, { passive: true });
     this.bindTouchControls();
+  }
+
+  private handleFirstTouch = (): void => {
+    if (!this.isTouchDevice) {
+      this.isTouchDevice = true;
+      this.syncTouchVisibility();
+    }
+  };
+
+  public setInMatch(active: boolean): void {
+    this.inMatch = active;
+    if (!active) {
+      this.touchLeft = false;
+      this.touchRight = false;
+      this.touchGas = false;
+      this.touchRev = false;
+      this.touchDrift = false;
+      this.touchFire = false;
+      this.touchAbility = false;
+    }
+    this.syncTouchVisibility();
+  }
+
+  private syncTouchVisibility(): void {
+    const touchPanel = document.getElementById('touch-controls');
+    if (touchPanel) {
+      touchPanel.classList.toggle('hidden', !(this.isTouchDevice && this.inMatch));
+    }
   }
 
   private handleKeyDown = (e: KeyboardEvent): void => {
@@ -48,29 +84,27 @@ export class InputController {
   };
 
   private bindTouchControls(): void {
-    const touchPanel = document.getElementById('touch-controls');
-    const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-    if (touchPanel && isTouch) {
-      touchPanel.classList.remove('hidden');
-    }
+    this.syncTouchVisibility();
 
-    const wireHold = (id: string, setFlag: (active: boolean) => void): void => {
+    const wireHold = (id: string, setFlag: (active: boolean) => void, latch?: () => void): void => {
       const btn = document.getElementById(id);
       if (!btn) return;
       const start = (ev: Event) => {
         ev.preventDefault();
+        btn.classList.add('active');
         setFlag(true);
+        latch?.();
       };
       const end = (ev: Event) => {
         ev.preventDefault();
+        btn.classList.remove('active');
         setFlag(false);
       };
-      btn.addEventListener('touchstart', start, { passive: false });
-      btn.addEventListener('touchend', end, { passive: false });
-      btn.addEventListener('touchcancel', end, { passive: false });
-      btn.addEventListener('mousedown', start);
-      btn.addEventListener('mouseup', end);
-      btn.addEventListener('mouseleave', end);
+      btn.addEventListener('pointerdown', start, { passive: false });
+      btn.addEventListener('pointerup', end, { passive: false });
+      btn.addEventListener('pointercancel', end, { passive: false });
+      btn.addEventListener('pointerleave', end, { passive: false });
+      btn.addEventListener('contextmenu', (ev) => ev.preventDefault());
     };
 
     wireHold('btn-left', (v) => (this.touchLeft = v));
@@ -78,8 +112,16 @@ export class InputController {
     wireHold('btn-gas', (v) => (this.touchGas = v));
     wireHold('btn-rev', (v) => (this.touchRev = v));
     wireHold('btn-drift', (v) => (this.touchDrift = v));
-    wireHold('btn-fire', (v) => (this.touchFire = v));
-    wireHold('btn-ability', (v) => (this.touchAbility = v));
+    wireHold(
+      'btn-fire',
+      (v) => (this.touchFire = v),
+      () => (this.fireLatch = true)
+    );
+    wireHold(
+      'btn-ability',
+      (v) => (this.touchAbility = v),
+      () => (this.abilityLatch = true)
+    );
   }
 
   public sample(): PlayerInput {
@@ -121,5 +163,6 @@ export class InputController {
   public dispose(): void {
     window.removeEventListener('keydown', this.handleKeyDown);
     window.removeEventListener('keyup', this.handleKeyUp);
+    window.removeEventListener('touchstart', this.handleFirstTouch);
   }
 }

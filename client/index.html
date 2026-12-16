@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
     <title>Bumper Blitz — Multiplayer Kart Arena</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -386,18 +389,22 @@
       </div>
     </div>
 
-    <!-- Touch controls -->
+    <!-- Touch controls (shown automatically in-match on touch devices) -->
     <div id="touch-controls" class="touch-controls hidden">
       <div class="touch-left">
-        <button id="btn-left" class="touch-btn" type="button" aria-label="Steer Left">◀</button>
-        <button id="btn-right" class="touch-btn" type="button" aria-label="Steer Right">▶</button>
+        <button id="btn-left" class="touch-btn touch-steer" type="button" aria-label="Steer Left">◀</button>
+        <button id="btn-right" class="touch-btn touch-steer" type="button" aria-label="Steer Right">▶</button>
       </div>
       <div class="touch-right">
-        <button id="btn-ability" class="touch-btn touch-abil" type="button">ABIL</button>
-        <button id="btn-fire" class="touch-btn touch-fire" type="button">FIRE</button>
-        <button id="btn-drift" class="touch-btn touch-drift" type="button">DRIFT</button>
-        <button id="btn-gas" class="touch-btn touch-gas" type="button">GAS</button>
-        <button id="btn-rev" class="touch-btn touch-rev" type="button">REV</button>
+        <div class="touch-row">
+          <button id="btn-ability" class="touch-btn touch-abil" type="button">ABIL</button>
+          <button id="btn-fire" class="touch-btn touch-fire" type="button">FIRE</button>
+          <button id="btn-drift" class="touch-btn touch-drift" type="button">DRIFT</button>
+        </div>
+        <div class="touch-row">
+          <button id="btn-rev" class="touch-btn touch-rev" type="button">REV</button>
+          <button id="btn-gas" class="touch-btn touch-gas" type="button">GAS</button>
+        </div>
       </div>
     </div>
 
