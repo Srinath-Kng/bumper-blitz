@@ -72,6 +72,8 @@ export class GameRoom {
   private countdownSeconds = 0;
   private countdownAccum = 0;
   private simInterval: NodeJS.Timeout | null = null;
+  private lastTickAtMs = 0;
+  private simAccum = 0;
   private broadcastAccum = 0;
   private botCounter = 0;
 
@@ -277,7 +279,15 @@ export class GameRoom {
       ability: Boolean(input.ability),
     };
 
-    if (c.pendingInputs.length < 30) {
+    // Cap input buffer tightly (~5 frames = 83ms max) to avoid half-second lag spikes,
+    // while preserving edge-triggered fire/ability presses across coalesced inputs.
+    if (c.pendingInputs.length >= 6) {
+      const preservedFire = c.pendingInputs.some((p) => p.fire);
+      const preservedAbility = c.pendingInputs.some((p) => p.ability);
+      sanitized.fire = sanitized.fire || preservedFire;
+      sanitized.ability = sanitized.ability || preservedAbility;
+      c.pendingInputs = [sanitized];
+    } else {
       c.pendingInputs.push(sanitized);
     }
     c.latestInput = sanitized;
@@ -362,7 +372,23 @@ export class GameRoom {
 
   private ensureSimLoop(): void {
     if (this.simInterval) return;
-    this.simInterval = setInterval(() => this.stepTick(), 1000 / 60);
+    this.lastTickAtMs = Date.now();
+    this.simAccum = 0;
+    this.simInterval = setInterval(() => {
+      const now = Date.now();
+      const dt = Math.min(0.1, Math.max(0, (now - this.lastTickAtMs) / 1000));
+      this.lastTickAtMs = now;
+      this.simAccum += dt;
+      let steps = 0;
+      while (this.simAccum >= PHYSICS_FIXED_DT && steps < 4) {
+        this.stepTick();
+        this.simAccum -= PHYSICS_FIXED_DT;
+        steps++;
+      }
+      if (steps >= 4) {
+        this.simAccum = 0;
+      }
+    }, 1000 / 60);
   }
 
   private stopSimLoopIfIdle(): void {

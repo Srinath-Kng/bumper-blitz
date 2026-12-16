@@ -11,6 +11,7 @@ import {
   KartState,
   PHYSICS_FIXED_DT,
   PlayerInput,
+  resolveKartVsKartsClient,
   RoomStateSnapshot,
   SimulationWorld,
   stepKartPhysics,
@@ -89,7 +90,7 @@ const hostBotControls = document.getElementById('host-bot-controls')!;
 
 // Three.js Setup
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -320,9 +321,17 @@ function pushKillFeed(ev: Extract<CombatEvent, { type: 'kill' }>): void {
   setTimeout(() => item.remove(), 5500);
 }
 
+let lastLeaderboardSig = '';
+
 function renderLeaderboard(karts: WorldKartSnapshot[], localId: string | null): void {
   leaderboardCardEl.classList.remove('hidden');
   const sorted = [...karts].sort((a, b) => b.kills - a.kills || a.deaths - b.deaths);
+  const sig = sorted
+    .slice(0, 6)
+    .map((k) => `${k.id}:${k.name}:${k.kills}:${k.deaths}`)
+    .join('|') + `|me:${localId}`;
+  if (sig === lastLeaderboardSig) return;
+  lastLeaderboardSig = sig;
   leaderboardRowsEl.innerHTML = '';
   for (let i = 0; i < Math.min(6, sorted.length); i++) {
     const k = sorted[i];
@@ -417,20 +426,23 @@ function renderLobby(state: RoomStateSnapshot): void {
     lobbyStatusEl.textContent = `Match starting in ${state.countdownSeconds}s...`;
   } else if (state.phase === 'playing') {
     lobbyStatusEl.textContent = 'Match in progress!';
-    mode = 'multiplayer';
-    currentStreak = 0;
-    firstBloodClaimed = false;
-    matchOverOverlay.classList.add('hidden');
-    modeBadgeEl.textContent = `SUNSTONE BOWL · ROOM ${state.roomCode}`;
-    const myChar = getCharacterById(charSelect.selectedId);
-    localKartMesh.setAppearance(myChar);
-    if (hudDriverAvatarEl) {
-      if (myChar.avatarUrl) {
-        hudDriverAvatarEl.src = myChar.avatarUrl;
-        hudDriverAvatarEl.alt = myChar.name;
-        hudDriverAvatarEl.classList.remove('hidden');
-      } else {
-        hudDriverAvatarEl.classList.add('hidden');
+    if (mode !== 'multiplayer') {
+      mode = 'multiplayer';
+      currentStreak = 0;
+      firstBloodClaimed = false;
+      lastLeaderboardSig = '';
+      matchOverOverlay.classList.add('hidden');
+      modeBadgeEl.textContent = `SUNSTONE BOWL · ROOM ${state.roomCode}`;
+      const myChar = getCharacterById(charSelect.selectedId);
+      localKartMesh.setAppearance(myChar);
+      if (hudDriverAvatarEl) {
+        if (myChar.avatarUrl) {
+          hudDriverAvatarEl.src = myChar.avatarUrl;
+          hudDriverAvatarEl.alt = myChar.name;
+          hudDriverAvatarEl.classList.remove('hidden');
+        } else {
+          hudDriverAvatarEl.classList.add('hidden');
+        }
       }
     }
   } else if (state.phase === 'finished') {
@@ -568,7 +580,8 @@ net.onWorldState = (snapshot: WorldStateSnapshot) => {
     const errX = prevX - reconciled.x;
     const errY = prevY - reconciled.y;
     const errZ = prevZ - reconciled.z;
-    if (!reconciled.alive || errX * errX + errY * errY + errZ * errZ > 36) {
+    const errSq = errX * errX + errY * errY + errZ * errZ;
+    if (!reconciled.alive || errSq > 36 || errSq < 0.0025) {
       visualErrorOffset.set(0, 0, 0);
     } else {
       visualErrorOffset.set(errX, errY, errZ);
@@ -588,6 +601,7 @@ function startSoloMatch(): void {
   soloFinished = false;
   currentStreak = 0;
   firstBloodClaimed = false;
+  lastLeaderboardSig = '';
   const myChar = getCharacterById(charSelect.selectedId);
   modeBadgeEl.textContent = `SUNSTONE BOWL · ${myChar.name.toUpperCase()}`;
   if (hudDriverAvatarEl) {
@@ -937,6 +951,7 @@ function animate(now: number): void {
   } else if (mode === 'multiplayer') {
     const isPlaying = net.roomState?.phase === 'playing';
     const localStats = getCharacterById(localKart.characterId).stats;
+    const sampledRemotes = interpolator.sampleAll();
     if (isPlaying) {
       accumulator += frameDt;
       while (accumulator >= PHYSICS_FIXED_DT) {
@@ -949,6 +964,7 @@ function animate(now: number): void {
             localStats,
             ARENA_MAP
           );
+          localKart = resolveKartVsKartsClient(localKart, sampledRemotes, ARENA_MAP);
           pendingInputs.push(input);
           if (pendingInputs.length > 120) pendingInputs.shift();
         }
@@ -972,7 +988,6 @@ function animate(now: number): void {
     audioEngine.update(renderState);
     updateHUD(localKart, latestSnapshot?.matchTimeRemaining ?? 180);
 
-    const sampledRemotes = interpolator.sampleAll();
     syncRemoteMeshes(sampledRemotes, elapsed, frameDt);
 
     const allKarts: WorldKartSnapshot[] = [

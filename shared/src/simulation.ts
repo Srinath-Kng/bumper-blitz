@@ -314,15 +314,36 @@ export class SimulationWorld {
         const dx = b.x - a.x;
         const dz = b.z - a.z;
         const distSq = dx * dx + dz * dz;
-        if (distSq > 0 && distSq < minDist * minDist) {
-          const dist = Math.sqrt(distSq);
-          const overlap = (minDist - dist) * 0.5;
-          const nx = dx / dist;
-          const nz = dz / dist;
+        if (distSq < minDist * minDist) {
+          const dist = distSq > 0.0001 ? Math.sqrt(distSq) : 0.001;
+          const overlap = (minDist - dist) * 0.52;
+          const nx = distSq > 0.0001 ? dx / dist : 1;
+          const nz = distSq > 0.0001 ? dz / dist : 0;
           a.x -= nx * overlap;
           a.z -= nz * overlap;
           b.x += nx * overlap;
           b.z += nz * overlap;
+
+          // Physical bumper impulse so colliding karts bounce/deflect cleanly instead of passing through
+          const vn = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz;
+          if (vn < 0) {
+            const restitution = 0.45;
+            const j = -(1 + restitution) * vn * 0.5;
+            a.vx -= nx * j;
+            a.vz -= nz * j;
+            b.vx += nx * j;
+            b.vz += nz * j;
+            a.speed = a.vx * -Math.sin(a.yaw) + a.vz * -Math.cos(a.yaw);
+            b.speed = b.vx * -Math.sin(b.yaw) + b.vz * -Math.cos(b.yaw);
+          }
+
+          // Re-clamp against walls so bumping never pushes a kart inside an obstacle
+          const resA = resolveArenaCollisions(this.map, a.x, a.y, a.z, KART_RADIUS);
+          a.x = resA.x;
+          a.z = resA.z;
+          const resB = resolveArenaCollisions(this.map, b.x, b.y, b.z, KART_RADIUS);
+          b.x = resB.x;
+          b.z = resB.z;
 
           // Invincibility ram KO & Titan Ramming Bumper passive
           if (a.invincibleTimer > 0 && this.consumeContactCooldown(pA.id, pB.id, 0.55)) {

@@ -89,7 +89,7 @@ export class ArenaScene {
           const s = g.scene;
           s.traverse((obj) => {
             if ((obj as THREE.Mesh).isMesh) {
-              obj.castShadow = true;
+              obj.castShadow = false;
               obj.receiveShadow = true;
             }
           });
@@ -153,7 +153,7 @@ export class ArenaScene {
     const sun = new THREE.DirectionalLight(0xfffbeb, 1.85);
     sun.position.set(45, 75, 35);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.near = 10;
     sun.shadow.camera.far = 260;
     const d = 96;

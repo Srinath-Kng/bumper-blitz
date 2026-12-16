@@ -1,11 +1,18 @@
-import { KartState, WorldKartSnapshot } from '@bumper-blitz/shared';
+import {
+  ARENA_MAP,
+  KART_RADIUS,
+  KartState,
+  resolveArenaCollisions,
+  WorldKartSnapshot,
+} from '@bumper-blitz/shared';
 
 interface TimedKartSnapshot {
   timeMs: number;
   state: WorldKartSnapshot;
 }
 
-const INTERPOLATION_DELAY_MS = 100;
+const INTERPOLATION_DELAY_MS = 70;
+const MAX_EXTRAPOLATE_SEC = 0.12;
 
 function lerpAngle(a: number, b: number, t: number): number {
   let diff = b - a;
@@ -16,7 +23,8 @@ function lerpAngle(a: number, b: number, t: number): number {
 
 /**
  * Buffers authoritative snapshots for remote karts and interpolates
- * smoothly at render framerate (~100 ms behind server time).
+ * smoothly at render framerate (~70 ms behind server time) with capped
+ * dead-reckoning extrapolation so slight packet jitter never freezes karts.
  */
 export class RemoteKartInterpolator {
   private readonly buffers = new Map<string, TimedKartSnapshot[]>();
@@ -26,10 +34,14 @@ export class RemoteKartInterpolator {
   public pushSnapshot(serverTime: number, karts: WorldKartSnapshot[], localId: string | null): void {
     const now = performance.now();
     const sampleOffset = now - serverTime;
-    this.serverOffsetMs = this.hasOffset
-      ? this.serverOffsetMs * 0.9 + sampleOffset * 0.1
-      : sampleOffset;
-    this.hasOffset = true;
+    if (!this.hasOffset) {
+      this.serverOffsetMs = sampleOffset;
+      this.hasOffset = true;
+    } else {
+      // Track lowest/fastest RTT cleanly; resist upward latency spikes
+      const alpha = sampleOffset < this.serverOffsetMs ? 0.25 : 0.08;
+      this.serverOffsetMs = this.serverOffsetMs * (1 - alpha) + sampleOffset * alpha;
+    }
 
     const activeIds = new Set<string>();
     for (const k of karts) {
@@ -41,9 +53,11 @@ export class RemoteKartInterpolator {
         list = [];
         this.buffers.set(k.id, list);
       }
-      list.push({ timeMs: serverTime, state: k });
-      if (list.length > 20) {
-        list.shift();
+      if (list.length === 0 || serverTime > list[list.length - 1].timeMs) {
+        list.push({ timeMs: serverTime, state: k });
+        if (list.length > 20) {
+          list.shift();
+        }
       }
     }
 
@@ -68,7 +82,19 @@ export class RemoteKartInterpolator {
 
       const last = list[list.length - 1];
       if (renderServerTime >= last.timeMs) {
-        result.push(last.state);
+        const extrapSec = Math.min(MAX_EXTRAPOLATE_SEC, (renderServerTime - last.timeMs) / 1000);
+        if (extrapSec > 0.002 && last.state.alive) {
+          const nextX = last.state.x + last.state.vx * extrapSec;
+          const nextZ = last.state.z + last.state.vz * extrapSec;
+          const clamped = resolveArenaCollisions(ARENA_MAP, nextX, last.state.y, nextZ, KART_RADIUS);
+          result.push({
+            ...last.state,
+            x: clamped.x,
+            z: clamped.z,
+          });
+        } else {
+          result.push(last.state);
+        }
         continue;
       }
 

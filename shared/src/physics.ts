@@ -359,3 +359,52 @@ export function stepKartPhysics(
 
   return next;
 }
+
+/**
+ * Client-side predicted kart-vs-kart bumper collision so local kart physically
+ * separates and bounces off nearby opponent karts instead of passing through them.
+ */
+export function resolveKartVsKartsClient(
+  kart: KartState,
+  others: readonly KartState[],
+  map: ArenaMap
+): KartState {
+  if (!kart.alive) return kart;
+  const out = { ...kart };
+  const minDist = KART_RADIUS * 2;
+
+  for (const other of others) {
+    if (!other.alive || other.id === out.id) continue;
+    if (Math.abs(out.y - other.y) > 1.8) continue;
+
+    const dx = other.x - out.x;
+    const dz = other.z - out.z;
+    const distSq = dx * dx + dz * dz;
+    if (distSq >= minDist * minDist) continue;
+
+    const dist = distSq > 0.0001 ? Math.sqrt(distSq) : 0.001;
+    const nx = distSq > 0.0001 ? dx / dist : 1;
+    const nz = distSq > 0.0001 ? dz / dist : 0;
+    const push = minDist - dist;
+
+    out.x -= nx * push;
+    out.z -= nz * push;
+
+    const vn = (other.vx - out.vx) * nx + (other.vz - out.vz) * nz;
+    if (vn < 0) {
+      const restitution = 0.4;
+      const impulse = -(1 + restitution) * vn * 0.55;
+      out.vx -= nx * impulse;
+      out.vz -= nz * impulse;
+      const fx = -Math.sin(out.yaw);
+      const fz = -Math.cos(out.yaw);
+      out.speed = out.vx * fx + out.vz * fz;
+    }
+
+    const arenaRes = resolveArenaCollisions(map, out.x, out.y, out.z, KART_RADIUS);
+    out.x = arenaRes.x;
+    out.z = arenaRes.z;
+  }
+
+  return out;
+}

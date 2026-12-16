@@ -575,5 +575,21 @@ try {
   sim.step(S.PHYSICS_FIXED_DT, new Map([['p1', { ...neutral, fire: true }]]));
   assert.ok(sim.getSnapshot(false).projectiles.some((pr) => pr.kind === 'grenuke'), 'Lob-Grenuke spawns arcing projectile');
 
-  console.log('PASS: All new Loot Chest powers, 24 chests, & 15 character avatars verified');
+  // Head-on kart collision must separate & bounce, never pass through
+  const colSim = new S.SimulationWorld(S.ARENA_MAP);
+  const c1 = colSim.addParticipant({ id: 'c1', name: 'C1', characterId: 'srinath', isBot: false });
+  const c2 = colSim.addParticipant({ id: 'c2', name: 'C2', characterId: 'viper', isBot: false });
+  c1.kart.x = 0; c1.kart.y = 0; c1.kart.z = 36; c1.kart.yaw = 0; c1.kart.vx = 0; c1.kart.vz = -18; c1.kart.speed = 18;
+  c2.kart.x = 0; c2.kart.y = 0; c2.kart.z = 30; c2.kart.yaw = Math.PI; c2.kart.vx = 0; c2.kart.vz = 18; c2.kart.speed = 18;
+  stepTicks(colSim, 25, new Map([['c1', { ...neutral, throttle: 1 }], ['c2', { ...neutral, throttle: 1 }]]));
+  assert.ok(c1.kart.z > c2.kart.z + S.KART_RADIUS * 1.8, 'Head-on karts must bounce/separate cleanly and never pass through');
+
+  const pushed = S.resolveKartVsKartsClient(
+    { ...c1.kart, x: 0, z: 30.8, vx: 0, vz: -15 },
+    [{ ...c2.kart, x: 0, z: 30, vx: 0, vz: 15, alive: true }],
+    S.ARENA_MAP
+  );
+  assert.ok(pushed.z >= 30 + S.KART_RADIUS * 2 - 0.05 && pushed.vz > 0, 'Client prediction collision deflects kart outward');
+
+  console.log('PASS: All new Loot Chest powers, 24 chests, 15 avatars, & kart bumper collision verified');
 }
