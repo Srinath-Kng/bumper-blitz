@@ -239,18 +239,31 @@ menuMuteBtn?.addEventListener('click', () => {
   audioEngine.unlock();
   syncMuteUI(audioEngine.toggleMute());
 });
-hudFsBtn?.addEventListener('click', () => {
-  if (!document.fullscreenElement) {
-    void document.documentElement.requestFullscreen().catch(() => {});
+if (hudFsBtn) {
+  if (!document.documentElement.requestFullscreen) {
+    hudFsBtn.classList.add('hidden');
   } else {
-    void document.exitFullscreen().catch(() => {});
+    hudFsBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        void document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        void document.exitFullscreen().catch(() => {});
+      }
+    });
   }
-});
+}
 
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+const syncViewportSize = () => {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  camera.aspect = w / Math.max(1, h);
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(w, h);
+};
+
+window.addEventListener('resize', syncViewportSize);
+window.addEventListener('orientationchange', () => {
+  setTimeout(syncViewportSize, 120);
 });
 
 function showError(message: string, showRoomFullActions: boolean): void {

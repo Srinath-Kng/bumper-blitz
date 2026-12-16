@@ -67,7 +67,8 @@ export class FollowCamera {
     camera.lookAt(this.currentLook);
 
     const speedRatio = Math.min(1, Math.abs(kart.speed) / 24);
-    const targetFov = 60 + speedRatio * 9 + (kart.boostTimer > 0 ? 5 : 0);
+    const portraitBoost = camera.aspect < 1 ? Math.min(22, (1 - camera.aspect) * 40) : 0;
+    const targetFov = 60 + portraitBoost + speedRatio * 9 + (kart.boostTimer > 0 ? 5 : 0);
     if (Math.abs(targetFov - camera.fov) > 0.05) {
       camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
       camera.updateProjectionMatrix();

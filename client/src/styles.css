@@ -1701,7 +1701,7 @@ kbd,
 /* Mobile Touch Controls */
 .touch-controls {
   position: fixed;
-  inset: auto max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  inset: auto max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -1713,54 +1713,61 @@ kbd,
   display: flex;
   gap: 10px;
   pointer-events: auto;
-  align-items: flex-end;
+  align-items: center;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.36);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  touch-action: none;
 }
 
 .touch-right {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
   align-items: flex-end;
   pointer-events: auto;
+  touch-action: none;
 }
 
 .touch-row {
   display: flex;
-  gap: 8px;
+  gap: 7px;
   align-items: center;
 }
 
 .touch-btn {
-  width: 56px;
-  height: 56px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.35);
-  background: rgba(15, 23, 42, 0.72);
+  background: rgba(15, 23, 42, 0.76);
   color: #fff;
   font-weight: 800;
-  font-size: 12px;
+  font-size: 11px;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.08s ease, background 0.08s ease;
 }
 
 .touch-steer {
-  width: 64px;
-  height: 64px;
-  font-size: 20px;
+  width: 58px;
+  height: 58px;
+  font-size: 19px;
 }
 
 .touch-btn:active,
 .touch-btn.active {
-  background: rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.6);
   transform: scale(0.93);
 }
 
 .touch-gas {
-  width: 66px;
-  height: 66px;
-  border-color: rgba(34, 197, 94, 0.8);
-  background: rgba(20, 83, 45, 0.72);
+  width: 62px;
+  height: 62px;
+  font-size: 12px;
+  border-color: rgba(34, 197, 94, 0.85);
+  background: rgba(20, 83, 45, 0.76);
 }
 
 .touch-rev {
@@ -1768,144 +1775,493 @@ kbd,
 }
 
 .touch-drift {
-  border-color: rgba(250, 204, 21, 0.8);
+  border-color: rgba(250, 204, 21, 0.85);
 }
 
 .touch-fire {
   border-color: rgba(249, 115, 22, 0.9);
-  background: rgba(124, 45, 18, 0.72);
+  background: rgba(124, 45, 18, 0.76);
 }
 
 .touch-abil {
-  border-color: rgba(168, 85, 247, 0.85);
+  border-color: rgba(168, 85, 247, 0.9);
 }
 
-@media (pointer: coarse), (max-width: 780px) {
-  .controls-legend {
+@media (hover: none) {
+  .feature-card:hover,
+  .roster-card:hover,
+  .nav-tab:hover {
+    transform: none;
+  }
+}
+
+@media (pointer: coarse), (max-width: 820px) {
+  .hud-bottom-center {
     display: none;
   }
 }
 
 @media (max-width: 780px) {
   #hud {
-    padding: 10px;
+    padding: 8px;
   }
 
   .hud-top-left {
-    max-width: 125px;
-    gap: 6px;
-  }
-
-  .minimap-wrap {
-    width: 112px;
-    height: 112px;
-  }
-
-  #minimap-canvas {
-    width: 112px;
-    height: 112px;
-  }
-
-  .match-timer {
-    top: 10px;
-    font-size: 18px;
-    padding: 4px 12px;
-  }
-
-  .hud-top-right {
-    top: 10px;
-    right: 10px;
-    max-width: 155px;
-  }
-
-  .room-pill {
-    font-size: 10px;
-    padding: 4px 8px;
+    max-width: 118px;
     gap: 5px;
   }
 
-  .leaderboard-card {
-    padding: 7px 9px;
+  .hud-driver-avatar {
+    width: 24px;
+    height: 24px;
+  }
+
+  .badge {
+    font-size: 9px;
+    padding: 3px 7px;
+    max-width: 88px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .minimap-wrap,
+  #minimap-canvas {
+    width: 84px;
+    height: 84px;
+    border-radius: 10px;
+  }
+
+  .hud-top-center {
+    top: 8px;
+    gap: 4px;
+  }
+
+  .match-timer {
+    font-size: 15px;
+    padding: 4px 10px;
+  }
+
+  .streak-banner {
     font-size: 11px;
+    padding: 4px 10px;
+  }
+
+  .hud-top-right {
+    top: 8px;
+    right: 8px;
+    max-width: 140px;
+    gap: 4px;
+  }
+
+  .hud-quick-row {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .mini-btn {
+    font-size: 10px;
+    padding: 3px 7px;
+  }
+
+  .room-pill {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 4px 7px;
+    border-radius: 10px;
+    font-size: 10px;
+    max-width: 140px;
+  }
+
+  .leaderboard-card {
+    width: 136px;
+    padding: 5px 7px;
+    border-radius: 9px;
+    max-height: 86px;
+    overflow: hidden;
+  }
+
+  .lb-title {
+    font-size: 9px;
+    margin-bottom: 3px;
+  }
+
+  .lb-row {
+    font-size: 10px;
+    padding: 2px 4px;
+  }
+
+  .lb-left {
+    max-width: 92px;
+  }
+
+  .kill-feed {
+    max-width: 140px;
+    gap: 3px;
+  }
+
+  .kill-item {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+
+  .respawn-banner {
+    width: min(88vw, 320px);
+    text-align: center;
+    font-size: 15px;
+    padding: 12px 16px;
   }
 
   .hud-bottom-left {
-    left: 10px;
-    bottom: 148px;
-    gap: 6px;
+    left: 8px;
+    bottom: calc(134px + env(safe-area-inset-bottom));
+    width: calc(100vw - 118px);
+    max-width: 246px;
+    gap: 5px;
   }
 
-  .stat-card {
-    min-width: 165px;
-    padding: 7px 10px;
+  .vitals-card {
+    min-width: 0;
+    width: 100%;
+    padding: 5px 8px;
+    border-radius: 10px;
   }
 
-  .pickup-slot {
-    padding: 6px 9px;
+  .vital-row,
+  .shield-row {
+    font-size: 10px;
+  }
+
+  .vital-track {
+    height: 7px;
+  }
+
+  .power-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    width: 100%;
+  }
+
+  .power-card,
+  .ability-card {
+    min-width: 0;
+    padding: 5px 7px;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .power-label,
+  .ability-label {
+    font-size: 8.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .power-value,
+  .ability-value {
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .hud-bottom-right {
-    right: 10px;
-    bottom: 148px;
-    gap: 6px;
+    right: 8px;
+    bottom: calc(134px + env(safe-area-inset-bottom));
+    width: 96px;
+    gap: 5px;
+  }
+
+  .drift-meter {
+    width: 96px;
+    padding: 5px 7px;
+    border-radius: 9px;
+  }
+
+  .drift-label {
+    font-size: 8.5px;
+  }
+
+  .drift-track {
+    height: 6px;
   }
 
   .speedometer {
+    width: 96px;
+    justify-content: center;
+    padding: 4px 8px;
+    border-radius: 10px;
+  }
+
+  #speed-value {
     font-size: 20px;
-    padding: 5px 10px;
   }
 
-  .landing-bg {
-    padding: 10px;
+  .overlay {
+    padding: 8px;
   }
 
-  .panel {
+  .panel,
+  .panel-wide {
     padding: 14px;
     border-radius: 16px;
+    max-height: 95dvh;
+  }
+
+  .header-row {
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .brand-title {
-    font-size: 24px;
+    font-size: 22px;
   }
 
   .nav-tabs {
-    flex-wrap: wrap;
     gap: 6px;
+    margin-top: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
   }
 
-  .char-select-list {
-    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  .nav-tab {
+    padding: 6px 10px;
+    font-size: 12px;
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}
+
+@media (max-width: 540px) {
+  .hero-banner {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .hero-headline {
+    font-size: 22px;
+  }
+
+  .hero-copy {
+    font-size: 12.5px;
+  }
+
+  .hero-cta-row {
+    flex-direction: column;
+  }
+
+  .hero-cta-row .btn {
+    width: 100%;
+  }
+
+  .feature-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .btn-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lobby-top {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .bot-controls {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .char-preview-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  #char-preview-canvas {
+    width: 100%;
+    max-width: 230px;
+    height: auto;
+    aspect-ratio: 210 / 150;
+    align-self: center;
+  }
+
+  .char-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .powers-showcase-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tactics-table {
+    font-size: 11px;
+  }
+
+  .tactics-table th,
+  .tactics-table td {
+    padding: 6px 7px;
   }
 }
 
 @media (max-height: 520px) and (pointer: coarse) {
+  #hud {
+    padding: 6px 10px;
+  }
+
+  .hud-top-left {
+    max-width: 110px;
+    gap: 4px;
+  }
+
+  .hud-driver-avatar {
+    width: 22px;
+    height: 22px;
+  }
+
+  .badge {
+    font-size: 8.5px;
+    padding: 2px 6px;
+    max-width: 82px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .minimap-wrap,
   #minimap-canvas {
-    width: 96px;
-    height: 96px;
+    width: 74px;
+    height: 74px;
+    border-radius: 9px;
+  }
+
+  .hud-top-center {
+    top: 6px;
+  }
+
+  .match-timer {
+    font-size: 14px;
+    padding: 3px 10px;
+  }
+
+  .hud-top-right {
+    top: 6px;
+    right: 8px;
+    max-width: 230px;
+    gap: 4px;
   }
 
   .leaderboard-card {
     display: none;
   }
 
-  .hud-bottom-left {
-    bottom: 130px;
+  .kill-feed {
+    max-width: 190px;
   }
 
-  .hud-bottom-right {
-    bottom: 130px;
+  .touch-left {
+    padding: 4px;
+    gap: 8px;
   }
 
   .touch-btn {
-    width: 48px;
-    height: 48px;
-    font-size: 11px;
+    width: 44px;
+    height: 44px;
+    font-size: 10px;
   }
 
-  .touch-steer,
+  .touch-steer {
+    width: 52px;
+    height: 52px;
+    font-size: 17px;
+  }
+
   .touch-gas {
-    width: 56px;
-    height: 56px;
+    width: 54px;
+    height: 54px;
+  }
+
+  .hud-bottom-left {
+    left: 134px;
+    right: auto;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: 198px;
+    max-width: calc(100vw - 320px);
+    gap: 4px;
+  }
+
+  .vitals-card {
+    min-width: 0;
+    width: 100%;
+    padding: 4px 7px;
+    border-radius: 9px;
+  }
+
+  .power-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    width: 100%;
+  }
+
+  .power-card,
+  .ability-card {
+    min-width: 0;
+    padding: 4px 6px;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+
+  .power-label,
+  .ability-label {
+    font-size: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .power-value,
+  .ability-value {
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud-bottom-right {
+    right: 174px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: 88px;
+    gap: 4px;
+  }
+
+  .drift-meter {
+    width: 88px;
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+
+  .speedometer {
+    width: 88px;
+    justify-content: center;
+    padding: 3px 6px;
+    border-radius: 9px;
+  }
+
+  #speed-value {
+    font-size: 17px;
+  }
+
+  .menu-layout {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .char-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
